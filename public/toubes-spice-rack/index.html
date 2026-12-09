@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toubes Spice Rack</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Match every Toubes coworker with a spice from the Penzeys shelf, say why, and see how the office voted.">
+<meta property="og:title" content="The Toubes Spice Rack">
+<meta property="og:description" content="Which spice is your coworker? Match all 18 of us, then see how the office voted.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+/* VOICE: office party game, warm and a little cheeky, Toubes polish.
+   IDEA: a real spice shelf: dark wood rack of jars you pull down onto people.
+   PICTURE: the shelf of illustrated jars + the grid of coworker cards.
+   COLOUR/TYPE: Toubes light grey + slate + orange rule; Instrument Serif headlines, Barlow Semi Condensed caps for names.
+   LAYOUT: header, sticky shelf, card grid, sticky action bar; tally as second view. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f3f1,#151619);--panel:light-dark(#fff,#1f2126);--ink:light-dark(#22262d,#eceae6);
+  --muted:light-dark(#5f6874,#a0a8b3);--line:light-dark(#dddcd7,#33363d);--soft:light-dark(#ebe9e4,#2a2d33);
+  --accent:#e5622b;--accent-ink:light-dark(#b9461a,#f08a5d);--shelf:#1e1b19;--plank:#7a4e2d;
+  --serif:"Instrument Serif",Georgia,serif;--cond:"Barlow Semi Condensed","Arial Narrow",sans-serif;--sans:Barlow,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:200px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+.btn{border:0;border-radius:999px;padding:11px 20px;min-height:44px;font-weight:600;background:var(--soft);transition:transform .12s,background .12s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{background:#cf5220}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.link{background:none;padding-inline:8px;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:clamp(24px,4vw,48px) 0 18px}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+h1{font:400 clamp(36px,5.4vw,58px)/1.02 var(--serif);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1 em{color:var(--accent-ink)}
+.lede{max-width:62ch;margin:12px 0 0;color:var(--muted);font-size:17px}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:999px}
+.tabs a{padding:9px 16px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:600;min-height:40px;display:flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.12)}
+.who-row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:20px}
+.who-row label{font-weight:600}
+.who-row select,.who-row input{min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;font-size:16px}
+.who-row input{width:min(260px,100%)}
+.who-row .hint{color:var(--muted);font-size:14px}
+@media (max-width:600px){.lede{font-size:15px;margin-top:8px}.tabs a{min-height:36px;padding:6px 14px}.who-row{margin-top:14px;gap:8px 10px}.who-row select{flex:1}.who-row .hint{font-size:13px}}
+</style>
+<header class="wrap">
+  <div class="top">
+    <div>
+      <h1>Which spice is <em>your</em> coworker?</h1>
+      <p class="lede">Every team has a cayenne. Match each of the 18 of us with a jar from the Penzeys shelf. Drag a jar onto a person (or tap a jar, then tap a person), add a note on why, then see how the rest of the office voted.</p>
+    </div>
+    <nav class="tabs" aria-label="Views">
+      <a href="#play" id="tab-play" aria-current="page">Play</a>
+      <a href="#tally" id="tab-tally">Office tally</a>
+    </nav>
+  </div>
+  <div class="who-row" id="who-row">
+    <label for="player">Who's playing?</label>
+    <select id="player"></select>
+    <input id="player-other" type="text" maxlength="60" placeholder="Your name" hidden>
+    <span class="hint" id="who-hint">Your name is only used on notes you choose to sign.</span>
+  </div>
+</header>
+
+<style>
+.shelf{position:sticky;top:0;z-index:20;background:var(--shelf);color:#f3ece3;box-shadow:0 10px 24px -14px rgb(0 0 0/.6)}
+.shelf-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1 1 420px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid #4a433d;background:transparent;color:#d9cfc3;border-radius:999px;padding:6px 13px;min-height:36px;font:600 14px var(--cond);letter-spacing:.02em}
+.chip[aria-pressed=true]{background:#f3ece3;color:#1e1b19;border-color:#f3ece3}
+.search{flex:0 1 220px;min-height:36px;border-radius:999px;border:1px solid #4a433d;background:#2a2623;color:#f3ece3;padding:6px 14px;font-size:16px}
+.search::placeholder{color:#9c9188}
+@media (max-width:600px){.chips{flex:1 1 0}.search{flex:0 0 120px;padding-inline:12px}}
+.rack-wrap{position:relative}
+.rack{display:flex;gap:2px;overflow-x:auto;scroll-snap-type:x proximity;padding:10px max(4vw,16px) 0;scrollbar-width:thin;scrollbar-color:#5a514a transparent}
+.rack::after{content:"";flex:0 0 8px}
+.plank{height:12px;background:linear-gradient(#94613a,var(--plank) 40%,#55341d);box-shadow:inset 0 1px 0 rgb(255 255 255/.18)}
+.jar{flex:none;width:86px;scroll-snap-align:start;background:none;border:0;border-radius:12px;color:inherit;display:grid;justify-items:center;gap:4px;padding:6px 3px 8px;touch-action:pan-x;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.jar img{width:52px;height:70px;pointer-events:none;transition:transform .15s}
+.jar:hover img{transform:translateY(-3px)}
+.jar span{font:600 13px/1.12 var(--cond);text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:29px}
+.jar[aria-pressed=true]{background:rgb(229 98 43/.25);box-shadow:inset 0 0 0 2px var(--accent)}
+.jar[aria-pressed=true] img{transform:translateY(-5px) rotate(-4deg)}
+.rack-empty{padding:26px 0;color:#b8ada2}
+.pick-bar{min-height:0;font-size:15px;color:#f3ece3;background:#2b2622;overflow:hidden}
+.pick-bar .wrap{display:flex;gap:10px;align-items:center;padding-block:8px}
+.pick-bar b{color:#ffb38e}
+.pick-bar[hidden]{display:none}
+.scroll-btn{position:absolute;top:50%;translate:0 -50%;width:36px;height:36px;border-radius:50%;border:0;background:rgb(243 236 227/.92);color:#1e1b19;font-size:20px;line-height:1;display:none}
+@media (hover:hover) and (min-width:700px){.scroll-btn{display:block}}
+.scroll-btn.l{left:6px}.scroll-btn.r{right:6px}
+</style>
+<section class="shelf" id="shelf" aria-label="Spice shelf">
+  <div class="wrap shelf-tools">
+    <div class="chips" id="chips" role="toolbar" aria-label="Filter spices"></div>
+    <input class="search" id="search" type="search" placeholder="Search the shelf" aria-label="Search spices">
+  </div>
+  <div class="rack-wrap">
+    <div class="rack" id="rack"></div>
+    <button class="scroll-btn l" id="scroll-l" aria-label="Scroll shelf left">‹</button>
+    <button class="scroll-btn r" id="scroll-r" aria-label="Scroll shelf right">›</button>
+  </div>
+  <div class="plank"></div>
+  <div class="pick-bar" id="pick-bar" hidden aria-live="polite"><div class="wrap"><span id="pick-text"></span><button class="btn link" id="pick-cancel" style="color:#ffb38e;min-height:32px">Cancel</button></div></div>
+</section>
+
+<style>
+main{padding:24px 0 120px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,272px),1fr));gap:14px}
+.card{position:relative;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;grid-template-columns:52px minmax(0,1fr) 56px;gap:4px 14px;align-items:center;min-height:104px;transition:transform .12s,box-shadow .12s,border-color .12s}
+.card:hover{border-color:#c9c6bf}
+.avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--muted);font:600 18px var(--cond);letter-spacing:.03em}
+.nm{font:600 17px/1.15 var(--cond);text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.nm::after{content:"";display:block;width:22px;height:2px;background:var(--accent);margin-top:7px}
+.you{font:600 11px var(--cond);text-transform:uppercase;letter-spacing:.06em;background:var(--accent);color:#fff;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.sp{font:italic 400 21px/1.1 var(--serif);color:var(--accent-ink);margin-top:6px}
+.sp.empty{font:500 14px var(--sans);color:var(--muted);font-style:normal}
+.slot{width:56px;height:74px;border:2px dashed var(--line);border-radius:10px;display:grid;place-items:center;color:var(--muted);font-size:24px}
+.slot img{width:52px;height:70px}
+.card.filled .slot{border:0}
+.note{grid-column:1/-1;margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:14.5px;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.note small{color:var(--muted);font-size:12.5px}
+.card .x{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:18px;display:none}
+.card.filled:hover .x,.card.filled:focus-within .x{display:block}
+@media (hover:none){.card.filled .x{display:block}}
+body.arming .card{border-style:dashed;border-color:var(--accent)}
+.card.target{transform:scale(1.03);box-shadow:0 0 0 3px var(--accent),0 12px 28px -12px rgb(0 0 0/.35);border-color:var(--accent)}
+.card.pop{animation:pop .4s}
+@keyframes pop{40%{transform:scale(1.05)}}
+.ghost{position:fixed;left:0;top:0;width:60px;height:80px;pointer-events:none;z-index:100;filter:drop-shadow(0 10px 14px rgb(0 0 0/.35))}
+body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
+.privacy{color:var(--muted);font-size:14px;margin:22px 0 0;max-width:70ch}
+footer{color:var(--muted);font-size:13.5px;padding:0 0 120px}
+</style>
+<main id="view-play">
+  <div class="wrap">
+    <div class="people" id="people"></div>
+    <p class="privacy">Your picks count toward the office tally. Notes don't appear on the tally page. They're saved for a later reveal, and anonymous notes are saved without your name. Your progress is kept in this browser, so you can come back and finish.</p>
+  </div>
+</main>
+
+<style>
+#view-tally{padding:8px 0 120px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-bottom:22px}
+.stat{background:var(--shelf);color:#f3ece3;border-radius:16px;padding:18px 20px;display:flex;gap:14px;align-items:center}
+.stat img{width:44px;height:60px;flex:none}
+.stat b{display:block;font:400 34px/1.05 var(--serif)}
+.stat span{color:#c8bcb0;font-size:14px}
+@media (max-width:600px){.stats{gap:8px}.stat{padding:12px 16px}.stat b{font-size:26px}.stat img{width:34px;height:46px}}
+.tally{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.trow{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.trow-h{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center}
+.trow-h .avatar{width:44px;height:44px;font-size:15px}
+.trow-h img{width:44px;height:60px}
+.lead{font:italic 400 22px/1.1 var(--serif);color:var(--accent-ink)}
+.bars{margin-top:12px;display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:10px;font-size:14px;align-items:center}
+.bar .track{position:relative;height:26px;border-radius:7px;background:var(--soft);overflow:hidden}
+.bar .fill{position:absolute;inset:0 auto 0 0;background:#f3c7b3;border-radius:7px}
+.bar.top .fill{background:var(--accent)}
+.bar .lbl{position:relative;padding:0 9px;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.bar.top .lbl{color:#fff}
+.bar .pct{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.mine{margin-top:10px;font-size:13.5px;color:var(--muted)}
+.mine b{color:var(--ink)}
+.locked,.tmsg{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:32px;text-align:center;max-width:620px;margin:20px auto}
+.locked h2,.tmsg h2{font:400 32px/1.1 var(--serif);margin:0 0 8px}
+.locked p,.tmsg p{color:var(--muted);margin:0 0 18px}
+.tally-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px;color:var(--muted);font-size:14px}
+</style>
+<section id="view-tally" hidden>
+  <div class="wrap" id="tally-root"></div>
+</section>
+
+<style>
+.bar-bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -8px 24px -18px rgb(0 0 0/.5)}
+.bar-bottom .wrap{display:flex;gap:10px 16px;align-items:center;padding-block:10px;flex-wrap:wrap}
+.prog{flex:1 1 180px;display:grid;gap:5px}
+.prog-t{font-size:14px;color:var(--muted)}
+.prog-t b{color:var(--ink)}
+.prog-track{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.prog-fill{height:100%;background:var(--accent);width:0;transition:width .3s}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.sm{display:none}
+@media (max-width:600px){.bar-bottom .wrap{flex-wrap:nowrap;gap:8px}.prog{flex:1 1 auto}.prog-t{font-size:13px}.acts{flex:none;gap:6px}.acts .btn{padding:9px 14px;font-size:15px}.lg{display:none}.sm{display:inline}}
+body.dragging .bar-bottom{transform:translateY(110%)}
+.bar-bottom{transition:transform .2s}
+.toast{position:fixed;left:50%;bottom:92px;translate:-50% 0;z-index:60;background:#22262d;color:#fff;padding:10px 18px;border-radius:12px;font-size:15px;max-width:min(92vw,460px);text-align:center;box-shadow:0 10px 30px -10px rgb(0 0 0/.5);opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+</style>
+<div class="bar-bottom" id="bar-bottom">
+  <div class="wrap">
+    <div class="prog"><div class="prog-t" id="prog-t"></div><div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div></div>
+    <div class="acts">
+      <button class="btn" id="btn-card" disabled><span class="lg">Make my card</span><span class="sm">My card</span></button>
+      <button class="btn primary" id="btn-submit" disabled>Submit &amp; see tally</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<style>
+.modal{position:fixed;inset:0;z-index:80;background:rgb(16 14 12/.55);display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.sheet{background:var(--panel);border-radius:20px;width:min(100%,540px);max-height:calc(100dvh - 32px);overflow:auto;padding:22px;box-shadow:0 30px 60px -20px rgb(0 0 0/.5)}
+.sheet.wide{width:min(100%,760px)}
+@media (max-width:600px){.modal{place-items:end center;padding:0}.sheet{border-radius:20px 20px 0 0;max-height:92dvh}}
+.sheet h2{font:400 30px/1.1 var(--serif);margin:0;text-wrap:balance}
+.sheet h2 em{color:var(--accent-ink)}
+.nhead{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:14px}
+.nhead img{width:52px;height:70px}
+.pers{color:var(--muted);font-size:15px;margin:4px 0 0}
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);font-size:16px;resize:vertical}
+.count{text-align:right;font-size:12.5px;color:var(--muted);margin-top:2px}
+.seg{display:flex;gap:6px;margin:10px 0 4px;flex-wrap:wrap}
+.seg button{flex:1 1 140px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{border-color:var(--accent);background:rgb(229 98 43/.12);color:var(--accent-ink)}
+.seg button[disabled]{opacity:.45;cursor:not-allowed}
+.sub{font-size:13.5px;color:var(--muted);margin:4px 0 0}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.mfoot .spacer{flex:1}
+.preview{background:var(--soft);border-radius:12px;padding:10px;max-height:58dvh;overflow:auto;margin:14px 0 0;text-align:center}
+.preview img{width:100%;max-width:560px;height:auto;border-radius:6px;box-shadow:0 6px 20px -8px rgb(0 0 0/.35)}
+</style>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="m-title"></div></div>
+
+<footer class="wrap">Spice names come from the Penzeys catalog. Jar drawings are illustrations, not product photos. Made for the Toubes team.</footer>
+
+<script>
+{
+const SPICES = [
+ // n: display name, g: group, c: colour, t: texture, d: personality
+ {n:"Cayenne",g:"heat",c:"#b8321e",t:"powder",d:"Small dose, big reaction. Wakes up every meeting."},
+ {n:"Aleppo Pepper",g:"heat",c:"#9b2a1c",t:"flake",d:"Warm heat with a fruity side. Never shouts."},
+ {n:"Chipotle",g:"heat",c:"#6e2f1d",t:"powder",d:"Smoky and cool under pressure, secretly fiery."},
+ {n:"Medium Hot Chili Powder",g:"heat",c:"#a5401f",t:"powder",d:"Dependable crowd-pleaser with a kick."},
+ {n:"Crushed Red Pepper",g:"heat",c:"#b3361f",t:"flake",d:"Shows up at every pizza night. Every one."},
+ {n:"Chili 9000",g:"heat",c:"#8a2e1c",t:"powder",d:"Over-engineered in the best possible way."},
+ {n:"Vindaloo Seasoning",g:"heat",c:"#a3481d",t:"powder",d:"Goes all in. No apologies."},
+ {n:"Szechuan Peppercorns",g:"heat",c:"#7a3b28",t:"seed",d:"Tingly. Hard to describe, impossible to forget."},
+ {n:"Rosemary Cracked",g:"herb",c:"#6f7f4a",t:"leaf",d:"Sturdy, a little sharp, makes everything better."},
+ {n:"Dill Weed",g:"herb",c:"#6d8a3c",t:"leaf",d:"Fresh and a little quirky. Life of the dip."},
+ {n:"Turkish Oregano",g:"herb",c:"#76803f",t:"leaf",d:"Bold opinions, Mediterranean energy."},
+ {n:"Herbes de Provence",g:"herb",c:"#7c7d4e",t:"leaf",d:"Effortlessly classy. Probably owns a linen shirt."},
+ {n:"Italian Herb Mix",g:"herb",c:"#6f7a3d",t:"leaf",d:"Gets along with everyone, especially carbs."},
+ {n:"French Basil",g:"herb",c:"#4f6b34",t:"leaf",d:"Sweet, bright, a bit high-maintenance."},
+ {n:"Cilantro",g:"herb",c:"#5f8a3e",t:"leaf",d:"Divisive. You love it or you're wrong."},
+ {n:"Chives",g:"herb",c:"#5d8f3a",t:"flake",d:"Mild, helpful, always finishes the job."},
+ {n:"Rubbed Sage",g:"herb",c:"#8a9273",t:"leaf",d:"Wise and calm. Thanksgiving MVP."},
+ {n:"Lemon Grass",g:"herb",c:"#c1b56a",t:"flake",d:"Bright, zesty, a little mysterious."},
+ {n:"Penzeys Cinnamon",g:"sweet",c:"#8b4a24",t:"powder",d:"Warm and beloved. In everyone's good books."},
+ {n:"Vietnamese Cinnamon",g:"sweet",c:"#7a3c1c",t:"powder",d:"Cinnamon, turned up to eleven."},
+ {n:"Natural Cocoa",g:"sweet",c:"#5a3420",t:"powder",d:"Comfort in a jar. Basically a hug."},
+ {n:"Cardamom",g:"sweet",c:"#8b7a55",t:"powder",d:"Sophisticated, worldly, a little fancy."},
+ {n:"Nutmeg",g:"sweet",c:"#9c6a3c",t:"powder",d:"Quietly holds the holidays together."},
+ {n:"Vanilla Sugar",g:"sweet",c:"#ede3cd",t:"coarse",d:"Sweet and classic, with more depth than you'd think."},
+ {n:"Crystallized Ginger",g:"sweet",c:"#d4a850",t:"flake",d:"Sweet up front, spicy follow-through."},
+ {n:"Pumpkin Pie Spice",g:"sweet",c:"#9a5a2e",t:"powder",d:"Seasonal icon. Peaks every October."},
+ {n:"Hot Chocolate Mix",g:"sweet",c:"#6b3f28",t:"powder",d:"Instant cozy."},
+ {n:"Smoked Spanish Paprika",g:"savory",c:"#a3341f",t:"powder",d:"Smoky, smooth, makes anything look good."},
+ {n:"Granulated Garlic",g:"savory",c:"#dcc795",t:"coarse",d:"Essential. Nothing works without them."},
+ {n:"Cumin",g:"savory",c:"#8b6a35",t:"powder",d:"Earthy and grounded. The backbone of the team."},
+ {n:"Air-Dried Shallots",g:"savory",c:"#c9a878",t:"flake",d:"Garlic's more refined cousin."},
+ {n:"Penzeys Pepper",g:"savory",c:"#3d3631",t:"coarse",d:"Goes with literally everything."},
+ {n:"Pink Peppercorns",g:"savory",c:"#c45c6a",t:"seed",d:"Pretty and playful, with surprising depth."},
+ {n:"Turmeric",g:"savory",c:"#d79a1d",t:"powder",d:"Bright and golden. Leaves a mark everywhere."},
+ {n:"Lemon Pepper",g:"savory",c:"#d2c068",t:"coarse",d:"Zesty and upbeat. A one-person morale boost."},
+ {n:"Garam Masala",g:"savory",c:"#6e4a2c",t:"powder",d:"Warm and complex. Full of layers."},
+ {n:"Chicago Steak Seasoning",g:"blend",c:"#6a5040",t:"coarse",d:"Big-shouldered, classic Chicago energy."},
+ {n:"Fox Point Seasoning",g:"blend",c:"#a8a26a",t:"flake",d:"Versatile, sneaky good, works anywhere."},
+ {n:"Sandwich Sprinkle",g:"blend",c:"#b98d4a",t:"coarse",d:"Lunch hero. Makes the ordinary better."},
+ {n:"Tsardust Memories",g:"blend",c:"#8e5a3a",t:"powder",d:"Dramatic name, rich backstory."},
+ {n:"Sunny Paris Seasoning",g:"blend",c:"#8b9060",t:"leaf",d:"Chic and cheerful. Just back from vacation."},
+ {n:"Mural of Flavor",g:"blend",c:"#9a7a50",t:"flake",d:"A little bit of everything, all of it good."},
+ {n:"Outrage of Love",g:"blend",c:"#8c4a30",t:"coarse",d:"Passionate. Feels things deeply."},
+ {n:"Northwoods Seasoning",g:"blend",c:"#7a5a3c",t:"coarse",d:"Up-north cabin energy. Brings snacks."},
+ {n:"Penzeys Revolution",g:"blend",c:"#7a5030",t:"coarse",d:"Here to change how things are done."},
+ {n:"Arizona Dreaming",g:"blend",c:"#a2512c",t:"powder",d:"Big-sky optimist, warm all year."},
+ {n:"BBQ 3000",g:"blend",c:"#7c3a22",t:"powder",d:"Built for the cookout. Brings the brisket."},
+ {n:"Old World Seasoning",g:"blend",c:"#8a6a4a",t:"coarse",d:"Timeless. Knows how it used to be done."},
+ {n:"Bavarian Style Seasoning",g:"blend",c:"#7e7350",t:"leaf",d:"Hearty and traditional. Peak Oktoberfest."},
+ {n:"Frozen Pizza Seasoning",g:"blend",c:"#8c6a3c",t:"leaf",d:"Makes the easy thing great. Friday energy."},
+ {n:"Chesapeake Bay Seasoning",g:"blend",c:"#b0532a",t:"powder",d:"Coastal, salty, a little rowdy."},
+ {n:"Cajun Style Seasoning",g:"blend",c:"#a5402a",t:"powder",d:"Lives loud. Brings the party."}
+];
+const PEOPLE = ["Joe Toubes","Lauren Toubes","Tara Nye","Kristina Christensen","Erin Stuckert","Frank Quadflieg","Mitchell Koenig","Jackie Mantey","Janella Beattie","Kristen Johnson","Lisa Schellenberg","Melissa Hooper","Tyler Ehrig","Andrew Johnson","Dustin Slowiak","Ray Philpot","Shylo Bisnett","Mick Swasko"];
+const GROUPS = [["all","All"],["heat","Heat"],["herb","Herbs"],["sweet","Sweet"],["savory","Savory"],["blend","House blends"]];
+const API = ((window.SPICE_CONFIG||{}).apiUrl||"").trim();
+const KEY = "toubesSpiceRack.v1";
+const MAXNOTE = 280;
+const SP = new Map(SPICES.map(s=>[s.n,s]));
+const $ = id=>document.getElementById(id);
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const initials = n=>n.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+const first = n=>n.split(" ")[0];
+const newId = ()=> (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2,12));
+
+/* ---------- state ---------- */
+function load(){
+  let s=null; try{ s=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+  s = s && typeof s==="object" ? s : {};
+  s.matches = s.matches && typeof s.matches==="object" ? s.matches : {};
+  for(const p of Object.keys(s.matches)) if(!PEOPLE.includes(p)||!SP.has(s.matches[p].spice)) delete s.matches[p];
+  s.clientId = s.clientId || newId();
+  s.sentNoteIds = Array.isArray(s.sentNoteIds)?s.sentNoteIds:[];
+  s.player = s.player||""; s.other = s.other||"";
+  if(typeof s.lastSigned!=="boolean") s.lastSigned = true;
+  return s;
+}
+let state = load();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function playerName(){ if(state.player==="__other") return state.other.trim(); if(state.player==="__anon") return ""; return state.player; }
+function changed(){ if(state.submittedAt) state.dirty=true; save(); renderProgress(); }
+
+/* ---------- jar drawing (canvas, shared by page and share card) ---------- */
+function rng(seed){ let h=2166136261; for(const ch of seed){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619);} return ()=>{ h^=h<<13; h^=h>>>17; h^=h<<5; return ((h>>>0)%10000)/10000; }; }
+function shade(hex,amt){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=n&255; const f=v=>Math.max(0,Math.min(255,Math.round(amt<0?v*(1+amt):v+(255-v)*amt))); return `rgb(${f(r)},${f(g)},${f(b)})`; }
+function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function drawJar(ctx,x,y,w,h,s){
+  const u=w/60, lidH=h*.19, by=y+lidH*.9, bh=h-lidH*.9, r=w*.14, R=rng(s.n);
+  ctx.save();
+  ctx.fillStyle="rgba(0,0,0,.22)"; ctx.beginPath(); ctx.ellipse(x+w/2,y+h-1*u,w*.46,h*.03,0,0,Math.PI*2); ctx.fill();
+  rr(ctx,x,by,w,bh,r); ctx.fillStyle="#dfe4e6"; ctx.fill(); ctx.save(); ctx.clip();
+  const top=by+bh*.07; ctx.fillStyle=s.c; ctx.fillRect(x,top,w,bh);
+  const n = s.t==="powder"?170:s.t==="coarse"?150:s.t==="seed"?70:110;
+  for(let i=0;i<n;i++){
+    const px=x+R()*w, py=top+R()*bh, k=R();
+    if(s.t==="powder"){ ctx.fillStyle=shade(s.c,k<.5?-.18*R():.22*R()); ctx.beginPath(); ctx.arc(px,py,(.4+R()*.7)*u,0,7); ctx.fill(); }
+    else if(s.t==="coarse"){ ctx.fillStyle=k<.4?"rgba(25,20,16,.75)":k<.75?shade(s.c,.35):shade(s.c,-.25); ctx.beginPath(); ctx.arc(px,py,(.5+R()*1)*u,0,7); ctx.fill(); }
+    else if(s.t==="seed"){ ctx.fillStyle=shade(s.c,(R()-.5)*.5); ctx.beginPath(); ctx.arc(px,py,(1.1+R()*.9)*u,0,7); ctx.fill(); ctx.strokeStyle="rgba(0,0,0,.25)"; ctx.lineWidth=.4*u; ctx.stroke(); }
+    else if(s.t==="leaf"){ ctx.fillStyle=shade(s.c,(R()-.45)*.55); ctx.beginPath(); ctx.ellipse(px,py,(1.6+R()*1.8)*u,(.5+R()*.5)*u,R()*3.2,0,7); ctx.fill(); }
+    else { ctx.fillStyle=shade(s.c,(R()-.45)*.5); ctx.beginPath(); const a=R()*6, z=(1.2+R()*1.6)*u; ctx.moveTo(px+Math.cos(a)*z,py+Math.sin(a)*z); ctx.lineTo(px+Math.cos(a+2.2)*z*.8,py+Math.sin(a+2.2)*z*.8); ctx.lineTo(px+Math.cos(a+4.1)*z,py+Math.sin(a+4.1)*z); ctx.fill(); }
+  }
+  const g=ctx.createLinearGradient(x,0,x+w,0); g.addColorStop(0,"rgba(255,255,255,.05)"); g.addColorStop(.14,"rgba(255,255,255,.5)"); g.addColorStop(.26,"rgba(255,255,255,.06)"); g.addColorStop(.85,"rgba(255,255,255,0)"); g.addColorStop(1,"rgba(255,255,255,.22)");
+  ctx.fillStyle=g; ctx.fillRect(x,by,w,bh); ctx.restore();
+  rr(ctx,x,by,w,bh,r); ctx.strokeStyle="rgba(0,0,0,.28)"; ctx.lineWidth=.8*u; ctx.stroke();
+  const ly=by+bh*.38, lh=bh*.3; ctx.fillStyle="#f6efe0"; ctx.fillRect(x+w*.05,ly,w*.9,lh);
+  ctx.fillStyle="#e5622b"; ctx.fillRect(x+w*.05,ly,w*.9,lh*.1);
+  ctx.fillStyle="rgba(70,58,46,.45)"; ctx.fillRect(x+w*.2,ly+lh*.42,w*.6,lh*.1); ctx.fillRect(x+w*.3,ly+lh*.66,w*.4,lh*.08);
+  rr(ctx,x+w*.02,y,w*.96,lidH,w*.07); ctx.fillStyle="#1b1b1d"; ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.09)"; for(let lx=x+w*.08;lx<x+w*.94;lx+=w*.07) ctx.fillRect(lx,y+lidH*.15,.9*u,lidH*.7);
+  ctx.fillStyle="rgba(255,255,255,.18)"; ctx.fillRect(x+w*.06,y+lidH*.06,w*.88,.8*u);
+  ctx.restore();
+}
+const jarCache = new Map();
+function jarURL(name){
+  if(jarCache.has(name)) return jarCache.get(name);
+  const c=document.createElement("canvas"); c.width=120; c.height=160;
+  drawJar(c.getContext("2d"),6,3,108,154,SP.get(name));
+  const url=c.toDataURL("image/png"); jarCache.set(name,url); return url;
+}
+
+/* ---------- player picker ---------- */
+function renderPlayer(){
+  const sel=$("player");
+  sel.innerHTML = `<option value="">Pick your name</option>` + PEOPLE.map(p=>`<option>${esc(p)}</option>`).join("") + `<option value="__other">Someone else</option><option value="__anon">I'd rather not say</option>`;
+  sel.value = state.player; $("player-other").value = state.other; $("player-other").hidden = state.player!=="__other";
+}
+$("player").addEventListener("change",e=>{ state.player=e.target.value; $("player-other").hidden = state.player!=="__other"; if(state.player==="__other") $("player-other").focus(); changed(); renderPeople(); });
+$("player-other").addEventListener("input",e=>{ state.other=e.target.value.slice(0,60); changed(); });
+
+/* ---------- shelf ---------- */
+let group="all", query="", selected=null;
+function renderChips(){ $("chips").innerHTML = GROUPS.map(([k,l])=>`<button class="chip" data-g="${k}" aria-pressed="${k===group}">${l}</button>`).join(""); }
+$("chips").addEventListener("click",e=>{ const b=e.target.closest(".chip"); if(!b) return; group=b.dataset.g; renderChips(); renderShelf(); $("rack").scrollTo({left:0}); });
+$("search").addEventListener("input",e=>{ query=e.target.value.trim().toLowerCase(); renderShelf(); });
+function renderShelf(){
+  const list=SPICES.filter(s=>(group==="all"||s.g===group)&&(!query||s.n.toLowerCase().includes(query)));
+  $("rack").innerHTML = list.length ? list.map(s=>`<button class="jar" data-s="${esc(s.n)}" aria-pressed="${selected===s.n}" title="${esc(s.n)}: ${esc(s.d)}"><img src="${jarURL(s.n)}" alt="" draggable="false"><span>${esc(s.n)}</span></button>`).join("") : `<div class="rack-empty">No spices match “${esc(query)}”.</div>`;
+  requestAnimationFrame(arrows);
+}
+function arrows(){ const r=$("rack"); $("scroll-l").style.visibility = r.scrollLeft>4?"visible":"hidden"; $("scroll-r").style.visibility = r.scrollLeft+r.clientWidth<r.scrollWidth-4?"visible":"hidden"; }
+$("rack").addEventListener("scroll",arrows,{passive:true}); window.addEventListener("resize",arrows);
+$("scroll-l").addEventListener("click",()=>$("rack").scrollBy({left:-$("rack").clientWidth*.8,behavior:"smooth"}));
+$("scroll-r").addEventListener("click",()=>$("rack").scrollBy({left:$("rack").clientWidth*.8,behavior:"smooth"}));
+function select(name){
+  selected = (selected===name) ? null : name;
+  for(const b of document.querySelectorAll(".jar")) b.setAttribute("aria-pressed", b.dataset.s===selected);
+  document.body.classList.toggle("arming", !!selected);
+  $("pick-bar").hidden = !selected;
+  if(selected){ const s=SP.get(selected); $("pick-text").innerHTML = `<b>${esc(s.n)}</b> picked. Now tap a person to give it to them.`; }
+}
+$("pick-cancel").addEventListener("click",()=>select(selected));
+let suppressClick=false;
+$("rack").addEventListener("click",e=>{ const b=e.target.closest(".jar"); if(!b) return; if(suppressClick){ suppressClick=false; return; } select(b.dataset.s); });
+
+/* ---------- drag (pointer events: mouse, pen and touch) ---------- */
+let drag=null, ghost=null, target=null, scrollV=0, rafId=0;
+$("rack").addEventListener("pointerdown",e=>{ const b=e.target.closest(".jar"); if(!b||e.button>0) return; drag={s:b.dataset.s,id:e.pointerId,x0:e.clientX,y0:e.clientY,btn:b,on:false,type:e.pointerType}; });
+window.addEventListener("pointermove",e=>{
+  if(!drag||e.pointerId!==drag.id) return;
+  const dx=e.clientX-drag.x0, dy=e.clientY-drag.y0;
+  if(!drag.on){
+    if(Math.hypot(dx,dy)<8) return;
+    if(drag.type!=="mouse" && Math.abs(dx)>Math.abs(dy)){ drag=null; return; }
+    drag.on=true; try{ drag.btn.setPointerCapture(drag.id); }catch(_){}
+    ghost=new Image(); ghost.src=jarURL(drag.s); ghost.className="ghost"; ghost.alt=""; document.body.appendChild(ghost);
+    document.body.classList.add("dragging"); loop();
+  }
+  e.preventDefault();
+  ghost.style.transform=`translate(${e.clientX-30}px,${e.clientY-58}px) rotate(-8deg)`;
+  const el=document.elementFromPoint(e.clientX,e.clientY), c=el&&el.closest?el.closest(".card"):null;
+  if(c!==target){ target&&target.classList.remove("target"); target=c; target&&target.classList.add("target"); }
+  const H=window.innerHeight, edge=80, sb=$("shelf").getBoundingClientRect().bottom;
+  scrollV = e.clientY>H-edge ? Math.min(18,(e.clientY-(H-edge))/3+2) : (e.clientY>sb && e.clientY<sb+50) ? -8 : 0;
+},{passive:false});
+function loop(){ cancelAnimationFrame(rafId); const step=()=>{ if(!drag||!drag.on) return; if(scrollV) window.scrollBy(0,scrollV); rafId=requestAnimationFrame(step); }; rafId=requestAnimationFrame(step); }
+function endDrag(drop){
+  if(drag&&drag.on){ suppressClick=true; setTimeout(()=>suppressClick=false,60); }
+  const t=target, s=drag&&drag.s;
+  ghost&&ghost.remove(); ghost=null; target&&target.classList.remove("target"); target=null; scrollV=0;
+  document.body.classList.remove("dragging"); cancelAnimationFrame(rafId);
+  const was=drag&&drag.on; drag=null;
+  if(drop&&was&&t) assign(t.dataset.p,s);
+}
+window.addEventListener("pointerup",e=>{ if(drag&&e.pointerId===drag.id) endDrag(true); });
+window.addEventListener("pointercancel",e=>{ if(drag&&e.pointerId===drag.id) endDrag(false); });
+
+/* ---------- people ---------- */
+function renderPeople(){
+  const me=playerName();
+  $("people").innerHTML = PEOPLE.map(p=>{
+    const m=state.matches[p], s=m&&SP.get(m.spice);
+    const note = m&&m.note ? `<p class="note">“${esc(m.note)}” <small>${m.signed&&me?"signed":"anonymous"}</small></p>` : "";
+    return `<div class="card${m?" filled":""}" data-p="${esc(p)}" role="button" tabindex="0" aria-label="${esc(p)}${m?`, matched with ${esc(m.spice)}`:", no spice yet"}">
+      <div class="avatar" aria-hidden="true">${initials(p)}</div>
+      <div><div class="nm">${esc(p)}${p===me?`<span class="you">You</span>`:""}</div>
+        <div class="sp${m?"":" empty"}">${m?esc(m.spice):"Drop a spice here"}</div></div>
+      <div class="slot" aria-hidden="true">${s?`<img src="${jarURL(s.n)}" alt="">`:"+"}</div>
+      ${note}
+      ${m?`<button class="x" data-x="${esc(p)}" aria-label="Remove ${esc(m.spice)} from ${esc(p)}">×</button>`:""}
+    </div>`;
+  }).join("");
+  renderProgress();
+}
+function cardAction(p){
+  if(selected){ const s=selected; select(selected); assign(p,s); return; }
+  if(state.matches[p]) openNote(p); else { toast("Pick a jar from the shelf first, or drag one onto "+first(p)+"."); }
+}
+$("people").addEventListener("click",e=>{
+  const x=e.target.closest("[data-x]"); if(x){ e.stopPropagation(); unassign(x.dataset.x); return; }
+  const c=e.target.closest(".card"); if(c) cardAction(c.dataset.p);
+});
+$("people").addEventListener("keydown",e=>{ const c=e.target.closest(".card"); if(c&&e.target===c&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); cardAction(c.dataset.p);} });
+function assign(p,s){
+  const prev=state.matches[p];
+  state.matches[p]={spice:s, note:prev?prev.note:"", signed:prev?prev.signed:state.lastSigned};
+  changed(); renderPeople();
+  const c=document.querySelector(`.card[data-p="${CSS.escape(p)}"]`); if(c){ c.classList.add("pop"); }
+  openNote(p,true);
+}
+function unassign(p){ const m=state.matches[p]; delete state.matches[p]; changed(); renderPeople(); if(m) toast(`Took ${m.spice} back from ${first(p)}.`); }
+
+/* ---------- progress / actions ---------- */
+function renderProgress(){
+  const n=Object.keys(state.matches).length, N=PEOPLE.length;
+  $("prog-t").innerHTML = n===N ? `<b>All ${N} matched.</b> Nice shelf.` : `<b>${n} of ${N}</b> matched`;
+  $("prog-fill").style.width = (n/N*100)+"%";
+  $("btn-card").disabled = n===0;
+  const b=$("btn-submit");
+  b.disabled = n===0 && !state.submittedAt;
+  const [lg,sm] = !state.submittedAt ? ["Submit & see tally","Submit"] : state.dirty ? ["Update my picks","Update"] : ["See the tally","Tally"];
+  b.innerHTML = `<span class="lg">${lg}</span><span class="sm">${sm}</span>`;
+}
+let toastT=0;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),2800); }
+
+/* ---------- modal ---------- */
+let lastFocus=null, onClose=null;
+function openModal(html,wide){ lastFocus=document.activeElement; $("sheet").className="sheet"+(wide?" wide":""); $("sheet").innerHTML=html; $("modal").hidden=false; document.body.style.overflow="hidden"; }
+function closeModal(){ if($("modal").hidden) return; $("modal").hidden=true; document.body.style.overflow=""; const f=onClose; onClose=null; f&&f(); lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true}); }
+$("modal").addEventListener("click",e=>{ if(e.target===$("modal")) closeModal(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(!$("modal").hidden) closeModal(); else if(selected) select(selected); } });
+
+function openNote(p,fresh){
+  const m=state.matches[p]; if(!m) return; const s=SP.get(m.spice), me=playerName();
+  let signed = me ? m.signed : false;
+  openModal(`
+    <div class="nhead"><img src="${jarURL(s.n)}" alt=""><div><h2 id="m-title">Why is ${esc(first(p))} <em>${esc(s.n)}</em>?</h2><p class="pers">${esc(s.d)}</p></div></div>
+    <label for="note-t" class="sub" style="display:block;margin-bottom:6px">Add a note (optional)</label>
+    <textarea id="note-t" maxlength="${MAXNOTE}" placeholder="Like ${esc(s.n.toLowerCase())}, ${esc(first(p))} is…">${esc(m.note)}</textarea>
+    <div class="count" id="note-c"></div>
+    <div class="seg" role="group" aria-label="Sign this note">
+      <button id="sg-y" aria-pressed="${signed}" ${me?"":"disabled"}>${me?`Sign it as ${esc(first(me))}`:"Sign it"}</button>
+      <button id="sg-n" aria-pressed="${!signed}">Anonymous</button>
+    </div>
+    <p class="sub">${me?"Notes don't appear on the public tally.":"Pick your name at the top of the page to sign notes."}</p>
+    <div class="mfoot">
+      ${fresh?"":`<button class="btn link" id="n-rm">Remove match</button>`}<span class="spacer"></span>
+      <button class="btn" id="n-skip">${fresh?"Skip note":"Cancel"}</button>
+      <button class="btn primary" id="n-save">Save</button>
+    </div>`);
+  const ta=$("note-t"), cnt=()=>$("note-c").textContent=`${ta.value.length}/${MAXNOTE}`; cnt(); ta.addEventListener("input",cnt);
+  const setSig=v=>{ signed=v; $("sg-y").setAttribute("aria-pressed",v); $("sg-n").setAttribute("aria-pressed",!v); };
+  $("sg-y").onclick=()=>setSig(true); $("sg-n").onclick=()=>setSig(false);
+  $("n-skip").onclick=closeModal;
+  if($("n-rm")) $("n-rm").onclick=()=>{ closeModal(); unassign(p); };
+  $("n-save").onclick=()=>{ const cur=state.matches[p]; if(cur){ cur.note=ta.value.trim().slice(0,MAXNOTE); cur.signed=signed; if(me) state.lastSigned=signed; changed(); renderPeople(); } closeModal(); };
+  setTimeout(()=>ta.focus({preventScroll:true}),30);
+}
+
+/* ---------- submit ---------- */
+$("btn-submit").addEventListener("click",()=>{
+  if(state.submittedAt && !state.dirty){ location.hash="tally"; return; }
+  if(!API){ toast("The office tally isn't switched on yet. You can still make your card."); return; }
+  const n=Object.keys(state.matches).length;
+  if(n<PEOPLE.length){
+    openModal(`<h2 id="m-title">Submit with ${n} of ${PEOPLE.length}?</h2><p class="pers" style="margin:10px 0 0">You can still finish the rest later and update your picks.</p>
+      <div class="mfoot"><button class="btn" id="c-no">Keep matching</button><button class="btn primary" id="c-yes">Submit now</button></div>`);
+    $("c-no").onclick=closeModal; $("c-yes").onclick=()=>{ closeModal(); submit(); }; $("c-yes").focus();
+  } else submit();
+});
+async function submit(){
+  const b=$("btn-submit"); b.disabled=true; b.innerHTML="Sending…";
+  const me=playerName();
+  const votes=Object.entries(state.matches).map(([p,m])=>({coworker:p,spice:m.spice}));
+  const notes=Object.entries(state.matches).filter(([,m])=>m.note).map(([p,m])=>({id:newId(),coworker:p,spice:m.spice,note:m.note,author:(m.signed&&me)?me:"Anonymous"}));
+  const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),25000);
+  try{
+    const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({clientId:state.clientId,player:me,votes,notes,replaceNoteIds:state.sentNoteIds}),signal:ctl.signal});
+    const j=await r.json(); if(!j||!j.ok) throw new Error((j&&j.error)||"Server said no");
+    state.sentNoteIds=notes.map(x=>x.id); state.submittedAt=Date.now(); state.dirty=false; save();
+    toast("Picks are in. Here's the office so far."); location.hash="tally"; route();
+  }catch(e){ toast("Couldn't reach the tally. Check your connection and try again."); }
+  finally{ clearTimeout(t); renderProgress(); }
+}
+
+/* ---------- tally ---------- */
+let tallyData=null;
+async function loadTally(){
+  const root=$("tally-root");
+  if(!API){ root.innerHTML=`<div class="tmsg"><h2>The tally isn't on yet</h2><p>Once it's connected, you'll see how everyone matched each person.</p><a class="btn primary" href="#play">Back to the shelf</a></div>`; return; }
+  if(!state.submittedAt){ root.innerHTML=`<div class="locked"><h2>No peeking</h2><p>Submit your own picks first, then see how the rest of the office voted.</p><a class="btn primary" href="#play">Back to the shelf</a></div>`; return; }
+  if(!tallyData) root.innerHTML=`<div class="tmsg"><p>Counting jars…</p></div>`;
+  const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),15000);
+  try{
+    const r=await fetch(API+(API.includes("?")?"&":"?")+"action=tally&t="+Date.now(),{signal:ctl.signal});
+    const j=await r.json(); if(!j||!j.ok) throw new Error("bad");
+    tallyData=j; renderTally();
+  }catch(e){ root.innerHTML=`<div class="tmsg"><h2>Couldn't load the tally</h2><p>Check your connection and try again.</p><button class="btn primary" id="t-retry">Try again</button></div>`; $("t-retry").onclick=loadTally; }
+  finally{ clearTimeout(t); }
+}
+function renderTally(){
+  const T=(tallyData&&tallyData.tally)||{}, players=+(tallyData&&tallyData.players)||0;
+  const overall={}; let agree=0, mine=0;
+  const rows=PEOPLE.map(p=>{
+    const counts=Object.entries(T[p]||{}).filter(([s,c])=>SP.has(s)&&c>0).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+    const total=counts.reduce((a,[,c])=>a+c,0); counts.forEach(([s,c])=>overall[s]=(overall[s]||0)+c);
+    const my=state.matches[p]&&state.matches[p].spice, topC=counts.length?counts[0][1]:0;
+    if(my&&total){ mine++; if(counts.some(([s,c])=>s===my&&c===topC)) agree++; }
+    if(!total) return `<div class="trow"><div class="trow-h"><div class="avatar">${initials(p)}</div><div><div class="nm">${esc(p)}</div><div class="sp empty">No votes yet</div></div><div></div></div></div>`;
+    const [ts,tc]=counts[0];
+    const bars=counts.slice(0,3).map(([s,c],i)=>`<div class="bar${i===0?" top":""}"><div class="track"><div class="fill" style="width:${Math.max(4,c/total*100)}%"></div><div class="lbl">${esc(s)}</div></div><div class="pct">${Math.round(c/total*100)}%</div></div>`).join("");
+    const myLine = my ? `<div class="mine">You said <b>${esc(my)}</b>${counts.some(([s,c])=>s===my&&c===topC)?", same as the top pick.":"."}</div>` : "";
+    return `<div class="trow"><div class="trow-h"><div class="avatar">${initials(p)}</div><div><div class="nm">${esc(p)}</div><div class="lead">${esc(ts)}</div></div><img src="${jarURL(ts)}" alt=""></div><div class="bars">${bars}</div><div class="mine">${total} vote${total===1?"":"s"}${counts.length>3?` · ${counts.length} different spices`:""}</div>${myLine}</div>`;
+  }).join("");
+  const top=Object.entries(overall).sort((a,b)=>b[1]-a[1])[0];
+  $("tally-root").innerHTML = `
+    <div class="stats">
+      <div class="stat"><div><b>${players}</b><span>${players===1?"person has":"people have"} played</span></div></div>
+      ${top?`<div class="stat"><img src="${jarURL(top[0])}" alt=""><div><b>${esc(top[0])}</b><span>Spice of the office, ${top[1]} pick${top[1]===1?"":"s"}</span></div></div>`:""}
+      ${mine?`<div class="stat"><div><b>${agree} of ${mine}</b><span>of your picks match the top vote</span></div></div>`:""}
+    </div>
+    <div class="tally-meta"><span>Top three spices per person. Updates when you refresh.</span><button class="btn" id="t-ref">Refresh</button></div>
+    <div class="tally">${rows}</div>`;
+  $("t-ref").onclick=loadTally;
+}
+
+/* ---------- routing ---------- */
+function route(){
+  const t=location.hash==="#tally";
+  $("view-tally").hidden=!t; $("view-play").hidden=t; $("shelf").hidden=t; $("who-row").hidden=t;
+  $("tab-play").toggleAttribute("aria-current",!t); $("tab-tally").toggleAttribute("aria-current",t);
+  if(t){ $("tab-tally").setAttribute("aria-current","page"); loadTally(); if(selected) select(selected); } else $("tab-play").setAttribute("aria-current","page");
+}
+window.addEventListener("hashchange",route);
+
+/* ---------- share card ---------- */
+function wrapText(ctx,text,maxW,maxLines){
+  const words=text.split(/\s+/), lines=[]; let line="";
+  for(const w of words){ const tryL=line?line+" "+w:w; if(ctx.measureText(tryL).width>maxW && line){ lines.push(line); line=w; } else line=tryL; }
+  if(line) lines.push(line);
+  if(lines.length>maxLines){ lines.length=maxLines; let l=lines[maxLines-1]; while(ctx.measureText(l+"…").width>maxW&&l.length) l=l.slice(0,-1); lines[maxLines-1]=l.trimEnd()+"…"; }
+  return lines;
+}
+async function fontsReady(){
+  try{ await Promise.all(['400 64px "Instrument Serif"','italic 400 30px "Instrument Serif"','600 22px "Barlow Semi Condensed"','400 20px Barlow','italic 400 20px Barlow','500 20px Barlow'].map(f=>document.fonts.load(f))); }catch(e){}
+}
+async function buildCard(){
+  await fontsReady();
+  const me=playerName(), items=PEOPLE.filter(p=>state.matches[p]).map(p=>({p,...state.matches[p]}));
+  const S=1.5, W=1200, pad=56, gap=24, colW=(W-pad*2-gap)/2, jw=62, jh=84, tx=jw+22, tw=colW-tx-26;
+  const m=document.createElement("canvas").getContext("2d");
+  m.font='italic 400 20px Barlow';
+  const cells=items.map(it=>{ const lines=it.note?wrapText(m,"“"+it.note+"”",tw,4):[]; return {...it,lines,h:Math.max(jh+28,30+30+36+lines.length*27+16)}; });
+  const rowsH=[]; for(let i=0;i<cells.length;i+=2) rowsH.push(Math.max(cells[i].h,cells[i+1]?cells[i+1].h:0));
+  const headH=232, footH=84, H=headH+rowsH.reduce((a,b)=>a+b+gap,0)+footH;
+  const c=document.createElement("canvas"); c.width=W*S; c.height=H*S; const ctx=c.getContext("2d"); ctx.scale(S,S);
+  ctx.fillStyle="#f3f3f1"; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#1e1b19"; ctx.fillRect(0,0,W,headH-40);
+  const pg=ctx.createLinearGradient(0,headH-40,0,headH-26); pg.addColorStop(0,"#94613a"); pg.addColorStop(.4,"#7a4e2d"); pg.addColorStop(1,"#55341d"); ctx.fillStyle=pg; ctx.fillRect(0,headH-40,W,14);
+  const deco=["Cayenne","Rosemary Cracked","Penzeys Cinnamon","Turmeric","French Basil"]; deco.forEach((n,i)=>drawJar(ctx,W-pad-5*58+i*58,headH-40-76,48,74,SP.get(n)));
+  ctx.fillStyle="#f3ece3"; ctx.font='400 64px "Instrument Serif"'; ctx.textBaseline="alphabetic"; ctx.fillText("My Toubes Spice Rack",pad,104);
+  ctx.fillStyle="#e5622b"; ctx.fillRect(pad,124,40,3);
+  ctx.fillStyle="#cbbfb3"; ctx.font='500 22px Barlow'; ctx.fillText(`${me?"Picked by "+me:"Picked by a mystery coworker"} · Holiday ${new Date().getFullYear()}`,pad,160);
+  let y=headH;
+  for(let r=0;r<rowsH.length;r++){
+    for(let k=0;k<2;k++){
+      const it=cells[r*2+k]; if(!it) continue; const x=pad+k*(colW+gap);
+      ctx.save(); ctx.shadowColor="rgba(0,0,0,.08)"; ctx.shadowBlur=14; ctx.shadowOffsetY=4; rr(ctx,x,y,colW,rowsH[r],16); ctx.fillStyle="#fff"; ctx.fill(); ctx.restore();
+      drawJar(ctx,x+16,y+16,jw,jh,SP.get(it.spice));
+      ctx.fillStyle="#5f6874"; ctx.font='600 22px "Barlow Semi Condensed"'; ctx.fillText(it.p.toUpperCase(),x+tx,y+38);
+      ctx.fillStyle="#e5622b"; ctx.fillRect(x+tx,y+48,22,2);
+      ctx.fillStyle="#b9461a"; ctx.font='italic 400 31px "Instrument Serif"'; ctx.fillText(it.spice,x+tx,y+86);
+      ctx.fillStyle="#2b2f36"; ctx.font='italic 400 20px Barlow'; it.lines.forEach((l,i)=>ctx.fillText(l,x+tx,y+120+i*27));
+    }
+    y+=rowsH[r]+gap;
+  }
+  ctx.fillStyle="#5f6874"; ctx.font='400 19px Barlow';
+  ctx.fillText(`${items.length} of ${PEOPLE.length} matched · Make yours at ${location.host}${location.pathname.replace(/index\.html$/,"")}`,pad,H-40);
+  return new Promise(res=>c.toBlob(b=>res(b),"image/png"));
+}
+$("btn-card").addEventListener("click",async()=>{
+  openModal(`<h2 id="m-title">Your spice rack card</h2><div class="preview" id="pv"><p class="sub">Drawing your card…</p></div><div class="mfoot" id="cf"></div>`,true);
+  let blob; try{ blob=await buildCard(); }catch(e){ blob=null; }
+  if(!blob){ $("pv").innerHTML=`<p class="sub">Couldn't draw the card in this browser.</p>`; return; }
+  const url=URL.createObjectURL(blob); onClose=()=>setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $("pv").innerHTML=`<img src="${url}" alt="Share card showing your spice picks">`;
+  const file = typeof File==="function" ? new File([blob],"toubes-spice-rack.png",{type:"image/png"}) : null;
+  const canShare = file && navigator.canShare && navigator.canShare({files:[file]});
+  const canCopy = navigator.clipboard && window.ClipboardItem;
+  $("cf").innerHTML = `<span class="sub" style="flex:1 1 220px;align-self:center">Paste it into Teams, or save it and attach it.</span>
+    ${canCopy?`<button class="btn" id="c-copy">Copy image</button>`:""}${canShare?`<button class="btn" id="c-share">Share…</button>`:""}<button class="btn primary" id="c-dl">Download</button>`;
+  $("c-dl").onclick=()=>{ const a=document.createElement("a"); a.href=url; a.download="toubes-spice-rack.png"; document.body.appendChild(a); a.click(); a.remove(); };
+  if($("c-copy")) $("c-copy").onclick=async()=>{ try{ await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]); toast("Copied. Paste it into a Teams chat."); }catch(e){ toast("Your browser blocked copying. Use Download instead."); } };
+  if($("c-share")) $("c-share").onclick=async()=>{ try{ await navigator.share({files:[file],title:"My Toubes Spice Rack"}); }catch(e){} };
+});
+
+/* ---------- start ---------- */
+renderPlayer(); renderChips(); renderShelf(); renderPeople(); route();
+}
+</script>
+</body>
+</html>

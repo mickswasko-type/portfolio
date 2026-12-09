@@ -23,6 +23,7 @@ npm run build    # outputs to dist/
 | Site URL, email, LinkedIn | `site.config.ts` |
 | Colors and type | `src/styles/global.css` |
 | Images | `src/assets/work/` |
+| Toubes Spice Rack game (standalone page, not part of the Astro build) | `public/toubes-spice-rack/` (tally backend: `apps-script/Code.gs`, URL in `config.js`) |
 
 ### Add a project
 
