@@ -67,7 +67,7 @@ h1{font:400 clamp(38px,5.6vw,64px)/1 var(--serif);margin:0;letter-spacing:-.015e
 <header class="wrap">
   <div class="top">
     <div>
-      <h1>Stack the TTA spice rack</h1>
+      <h1>TTA holiday spice rack stack.</h1>
       <p class="lede">Sugar, spice, and a chance to say something nice to a teammate. Match your teammates with a jar from the Penzeys shelf. Drag a jar onto a person (or tap a jar, then tap a person), add a note on why, then see how the rest of the office voted.</p>
     </div>
     <nav class="tabs" aria-label="Views">
@@ -626,7 +626,7 @@ async function buildCard(){
   ctx.fillStyle="#5a3a1c"; ctx.fillRect(0,headH-28,W,4);
   const deco=["Cayenne","Rosemary Cracked","Penzeys Cinnamon","Turmeric","Tsardust Memories"]; deco.forEach((n,i)=>drawJar(ctx,W-pad-5*60+i*60,headH-44-78,50,76,SP.get(n)));
   ctx.textBaseline="alphabetic";
-  ctx.fillStyle="#f7f2e4"; ctx.font='400 62px "Young Serif"'; ctx.fillText("My Toubes Spice Rack",pad,112);
+  ctx.fillStyle="#f7f2e4"; ctx.font='400 62px "Young Serif"'; ctx.fillText("My TTA holiday spice rack",pad,112);
   ctx.fillStyle="#e3cbd2"; ctx.font='500 22px Figtree'; ctx.fillText(`${me?"Picked by "+me:"Picked by a mystery coworker"}, holiday ${new Date().getFullYear()}`,pad,158);
   let y=headH;
   for(let r=0;r<rowsH.length;r++){
@@ -658,7 +658,7 @@ $("btn-card").addEventListener("click",async()=>{
     ${canCopy?`<button class="btn" id="c-copy">Copy image</button>`:""}${canShare?`<button class="btn" id="c-share">Share…</button>`:""}<button class="btn primary" id="c-dl">Download</button>`;
   $("c-dl").onclick=()=>{ const a=document.createElement("a"); a.href=url; a.download="toubes-spice-rack.png"; document.body.appendChild(a); a.click(); a.remove(); };
   if($("c-copy")) $("c-copy").onclick=async()=>{ try{ await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]); toast("Copied. Paste it into a Teams chat."); }catch(e){ toast("Your browser blocked copying. Use Download instead."); } };
-  if($("c-share")) $("c-share").onclick=async()=>{ try{ await navigator.share({files:[file],title:"My Toubes Spice Rack"}); }catch(e){} };
+  if($("c-share")) $("c-share").onclick=async()=>{ try{ await navigator.share({files:[file],title:"My TTA holiday spice rack"}); }catch(e){} };
 });
 
 /* ---------- start ---------- */
