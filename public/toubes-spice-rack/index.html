@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Toubes Spice Rack</title>
+<title>TTA Spice Rack</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Match every Toubes coworker with a spice from the Penzeys shelf, say why, and see how the office voted.">
-<meta property="og:title" content="The Toubes Spice Rack">
-<meta property="og:description" content="Which spice is your coworker? Match all 18 of us, then see how the office voted.">
+<meta name="description" content="Sugar, spice, and a chance to say something nice about a colleague.">
+<meta property="og:title" content="TTA Spice Rack">
+<meta property="og:description" content="Sugar, spice, and a chance to say something nice about a colleague.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
@@ -44,8 +44,8 @@ button{cursor:pointer}
 #gate form{width:min(100%,380px);display:grid;gap:12px}#gate h1{font:400 44px/1.05 var(--serif);margin:0}#gate p{margin:0;color:#c8bcb0}#gate input{min-height:48px;border-radius:12px;border:1px solid #4a433d;background:#2a2623;color:#f3ece3;padding:10px 14px;font-size:17px}#gate .err{color:#ffb38e;min-height:22px}</style>
 </head>
 <body>
-<div id="gate"><form id="gate-f"><h1>Staff only</h1><p>Enter the password to open the spice rack.</p><label for="gate-p" class="sr" style="position:absolute;left:-9999px">Password</label><input id="gate-p" type="password" placeholder="Password" autocomplete="off" autofocus><button class="btn primary" type="submit">Open the shelf</button><div class="err" id="gate-e" aria-live="polite"></div></form></div>
-<script>document.getElementById("gate-f").addEventListener("submit",async e=>{e.preventDefault();const v=document.getElementById("gate-p").value.trim().toLowerCase();let h="";try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(_){}if(h==="67aa6b6c143c668356e0bf2568c44deafba7758bc84b5d53372d41cab0d5fa98"){try{localStorage.setItem("toubesSpiceGate",h)}catch(_){}document.documentElement.classList.remove("locked")}else document.getElementById("gate-e").textContent="That's not it. Try again."});</script>
+<div id="gate"><form id="gate-f"><h1>Staff only</h1><p>Enter the password to open the spice rack.</p><label for="gate-p" class="sr" style="position:absolute;left:-9999px">Password</label><input id="gate-p" type="password" placeholder="Password" autocomplete="off" autofocus><button class="btn primary" type="submit">Let the spice flow.</button><div class="err" id="gate-e" aria-live="polite"></div></form></div>
+<script>document.getElementById("gate-f").addEventListener("submit",async e=>{e.preventDefault();const v=document.getElementById("gate-p").value.trim().toLowerCase();let h="";try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(_){}if(h==="67aa6b6c143c668356e0bf2568c44deafba7758bc84b5d53372d41cab0d5fa98"){try{localStorage.setItem("toubesSpiceGate",h)}catch(_){}document.documentElement.classList.remove("locked")}else document.getElementById("gate-e").textContent="Too spicy, try again."});</script>
 
 <style>
 header{padding:clamp(24px,4vw,48px) 0 18px}
@@ -66,8 +66,8 @@ h1 em{color:var(--accent-ink)}
 <header class="wrap">
   <div class="top">
     <div>
-      <h1>Which spice is <em>your</em> coworker?</h1>
-      <p class="lede">Every team has a cayenne. Match each of the 18 of us with a jar from the Penzeys shelf. Drag a jar onto a person (or tap a jar, then tap a person), add a note on why, then see how the rest of the office voted.</p>
+      <h1>Stack the TTA spice rack</h1>
+      <p class="lede">Sugar, spice, and a chance to say something nice to a teammate. Match your teammates with a jar from the Penzeys shelf. Drag a jar onto a person (or tap a jar, then tap a person), add a note on why, then see how the rest of the office voted.</p>
     </div>
     <nav class="tabs" aria-label="Views">
       <a href="#play" id="tab-play" aria-current="page">Play</a>
@@ -245,64 +245,64 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 </style>
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="m-title"></div></div>
 
-<footer class="wrap">Spice names come from the Penzeys catalog. Jar drawings are illustrations, not product photos. Made for the Toubes team.</footer>
+<footer class="wrap">Spice names come from the Penzeys catalog. Made for the Toubes team by Mick with Clod.</footer>
 
 <script>
 {
 const SPICES = [
  // n: display name, g: group, c: colour, t: texture, d: personality
- {n:"Cayenne",g:"heat",c:"#b8321e",t:"powder",d:"Small dose, big reaction. Wakes up every meeting."},
- {n:"Aleppo Pepper",g:"heat",c:"#9b2a1c",t:"flake",d:"Warm heat with a fruity side. Never shouts."},
- {n:"Chipotle",g:"heat",c:"#6e2f1d",t:"powder",d:"Smoky and cool under pressure, secretly fiery."},
- {n:"Medium Hot Chili Powder",g:"heat",c:"#a5401f",t:"powder",d:"Dependable crowd-pleaser with a kick."},
- {n:"Crushed Red Pepper",g:"heat",c:"#b3361f",t:"flake",d:"Shows up at every pizza night. Every one."},
- {n:"Chili 9000",g:"heat",c:"#8a2e1c",t:"powder",d:"Over-engineered in the best possible way."},
- {n:"Vindaloo Seasoning",g:"heat",c:"#a3481d",t:"powder",d:"Goes all in. No apologies."},
- {n:"Szechuan Peppercorns",g:"heat",c:"#7a3b28",t:"seed",d:"Tingly. Hard to describe, impossible to forget."},
- {n:"Rosemary Cracked",g:"herb",c:"#6f7f4a",t:"leaf",d:"Sturdy, a little sharp, makes everything better."},
- {n:"Dill Weed",g:"herb",c:"#6d8a3c",t:"leaf",d:"Fresh and a little quirky. Life of the dip."},
- {n:"Turkish Oregano",g:"herb",c:"#76803f",t:"leaf",d:"Bold opinions, Mediterranean energy."},
- {n:"Herbes de Provence",g:"herb",c:"#7c7d4e",t:"leaf",d:"Effortlessly classy. Probably owns a linen shirt."},
- {n:"Italian Herb Mix",g:"herb",c:"#6f7a3d",t:"leaf",d:"Gets along with everyone, especially carbs."},
- {n:"French Basil",g:"herb",c:"#4f6b34",t:"leaf",d:"Sweet, bright, a bit high-maintenance."},
- {n:"Cilantro",g:"herb",c:"#5f8a3e",t:"leaf",d:"Divisive. You love it or you're wrong."},
- {n:"Chives",g:"herb",c:"#5d8f3a",t:"flake",d:"Mild, helpful, always finishes the job."},
- {n:"Rubbed Sage",g:"herb",c:"#8a9273",t:"leaf",d:"Wise and calm. Thanksgiving MVP."},
- {n:"Lemon Grass",g:"herb",c:"#c1b56a",t:"flake",d:"Bright, zesty, a little mysterious."},
- {n:"Penzeys Cinnamon",g:"sweet",c:"#8b4a24",t:"powder",d:"Warm and beloved. In everyone's good books."},
- {n:"Vietnamese Cinnamon",g:"sweet",c:"#7a3c1c",t:"powder",d:"Cinnamon, turned up to eleven."},
- {n:"Natural Cocoa",g:"sweet",c:"#5a3420",t:"powder",d:"Comfort in a jar. Basically a hug."},
- {n:"Cardamom",g:"sweet",c:"#8b7a55",t:"powder",d:"Sophisticated, worldly, a little fancy."},
- {n:"Nutmeg",g:"sweet",c:"#9c6a3c",t:"powder",d:"Quietly holds the holidays together."},
- {n:"Vanilla Sugar",g:"sweet",c:"#ede3cd",t:"coarse",d:"Sweet and classic, with more depth than you'd think."},
- {n:"Crystallized Ginger",g:"sweet",c:"#d4a850",t:"flake",d:"Sweet up front, spicy follow-through."},
- {n:"Pumpkin Pie Spice",g:"sweet",c:"#9a5a2e",t:"powder",d:"Seasonal icon. Peaks every October."},
- {n:"Hot Chocolate Mix",g:"sweet",c:"#6b3f28",t:"powder",d:"Instant cozy."},
- {n:"Smoked Spanish Paprika",g:"savory",c:"#a3341f",t:"powder",d:"Smoky, smooth, makes anything look good."},
- {n:"Granulated Garlic",g:"savory",c:"#dcc795",t:"coarse",d:"Essential. Nothing works without them."},
- {n:"Cumin",g:"savory",c:"#8b6a35",t:"powder",d:"Earthy and grounded. The backbone of the team."},
- {n:"Air-Dried Shallots",g:"savory",c:"#c9a878",t:"flake",d:"Garlic's more refined cousin."},
- {n:"Penzeys Pepper",g:"savory",c:"#3d3631",t:"coarse",d:"Goes with literally everything."},
- {n:"Pink Peppercorns",g:"savory",c:"#c45c6a",t:"seed",d:"Pretty and playful, with surprising depth."},
- {n:"Turmeric",g:"savory",c:"#d79a1d",t:"powder",d:"Bright and golden. Leaves a mark everywhere."},
- {n:"Lemon Pepper",g:"savory",c:"#d2c068",t:"coarse",d:"Zesty and upbeat. A one-person morale boost."},
- {n:"Garam Masala",g:"savory",c:"#6e4a2c",t:"powder",d:"Warm and complex. Full of layers."},
- {n:"Chicago Steak Seasoning",g:"blend",c:"#6a5040",t:"coarse",d:"Big-shouldered, classic Chicago energy."},
- {n:"Fox Point Seasoning",g:"blend",c:"#a8a26a",t:"flake",d:"Versatile, sneaky good, works anywhere."},
- {n:"Sandwich Sprinkle",g:"blend",c:"#b98d4a",t:"coarse",d:"Lunch hero. Makes the ordinary better."},
- {n:"Tsardust Memories",g:"blend",c:"#8e5a3a",t:"powder",d:"Dramatic name, rich backstory."},
- {n:"Sunny Paris Seasoning",g:"blend",c:"#8b9060",t:"leaf",d:"Chic and cheerful. Just back from vacation."},
- {n:"Mural of Flavor",g:"blend",c:"#9a7a50",t:"flake",d:"A little bit of everything, all of it good."},
- {n:"Outrage of Love",g:"blend",c:"#8c4a30",t:"coarse",d:"Passionate. Feels things deeply."},
- {n:"Northwoods Seasoning",g:"blend",c:"#7a5a3c",t:"coarse",d:"Up-north cabin energy. Brings snacks."},
- {n:"Penzeys Revolution",g:"blend",c:"#7a5030",t:"coarse",d:"Here to change how things are done."},
- {n:"Arizona Dreaming",g:"blend",c:"#a2512c",t:"powder",d:"Big-sky optimist, warm all year."},
- {n:"BBQ 3000",g:"blend",c:"#7c3a22",t:"powder",d:"Built for the cookout. Brings the brisket."},
- {n:"Old World Seasoning",g:"blend",c:"#8a6a4a",t:"coarse",d:"Timeless. Knows how it used to be done."},
- {n:"Bavarian Style Seasoning",g:"blend",c:"#7e7350",t:"leaf",d:"Hearty and traditional. Peak Oktoberfest."},
- {n:"Frozen Pizza Seasoning",g:"blend",c:"#8c6a3c",t:"leaf",d:"Makes the easy thing great. Friday energy."},
- {n:"Chesapeake Bay Seasoning",g:"blend",c:"#b0532a",t:"powder",d:"Coastal, salty, a little rowdy."},
- {n:"Cajun Style Seasoning",g:"blend",c:"#a5402a",t:"powder",d:"Lives loud. Brings the party."}
+ {n:"Cayenne",g:"heat",c:"#b8321e",t:"powder",d:"Fiery heat that also quietly brings out other flavors."},
+ {n:"Aleppo Pepper",g:"heat",c:"#9b2a1c",t:"flake",d:"Turkish crushed chili, ancho-like with extra heat and tang."},
+ {n:"Chipotle",g:"heat",c:"#6e2f1d",t:"powder",d:"Smoked jalapeño. Rich, smoky and fairly hot."},
+ {n:"Medium Hot Chili Powder",g:"heat",c:"#a5401f",t:"powder",d:"Penzeys' most popular chili powder. Rich flavor, moderate bite."},
+ {n:"Crushed Red Pepper",g:"heat",c:"#b3361f",t:"flake",d:"The pizzeria-table classic. Hot, but not too hot."},
+ {n:"Chili 9000",g:"heat",c:"#8a2e1c",t:"powder",d:"A futuristic chili powder, built to go further."},
+ {n:"Vindaloo Seasoning",g:"heat",c:"#a3481d",t:"powder",d:"Hot, spicy blend from Goa on India's west coast."},
+ {n:"Szechuan Peppercorns",g:"heat",c:"#7a3b28",t:"seed",d:"Fragrant, citrusy and famously tingly."},
+ {n:"Rosemary Cracked",g:"herb",c:"#6f7f4a",t:"leaf",d:"Piney herb made for pork, lamb and roasts."},
+ {n:"Dill Weed",g:"herb",c:"#6d8a3c",t:"leaf",d:"Bright herb from German and Scandinavian kitchens."},
+ {n:"Turkish Oregano",g:"herb",c:"#76803f",t:"leaf",d:"Sweet, strong oregano for Italian-American cooking."},
+ {n:"Herbes de Provence",g:"herb",c:"#7c7d4e",t:"leaf",d:"Sweet French herbs with lavender and fennel."},
+ {n:"Italian Herb Mix",g:"herb",c:"#6f7a3d",t:"leaf",d:"Everything for pizza, red sauce and garlic bread."},
+ {n:"French Basil",g:"herb",c:"#4f6b34",t:"leaf",d:"Sweet herb for pasta, tomato sauce and chicken."},
+ {n:"Cilantro",g:"herb",c:"#5f8a3e",t:"leaf",d:"A core flavor of salsa and Mexican cooking."},
+ {n:"Chives",g:"herb",c:"#5d8f3a",t:"flake",d:"Freeze-dried to stay bright green and nearly fresh."},
+ {n:"Rubbed Sage",g:"herb",c:"#8a9273",t:"leaf",d:"The must-have herb for stuffing."},
+ {n:"Lemon Grass",g:"herb",c:"#c1b56a",t:"flake",d:"Lemony herb used across Southeast Asia, India and China."},
+ {n:"Penzeys Cinnamon",g:"sweet",c:"#8b4a24",t:"powder",d:"A blend of four cinnamons, made for baking."},
+ {n:"Vietnamese Cinnamon",g:"sweet",c:"#7a3c1c",t:"powder",d:"The strongest, sweetest cinnamon around."},
+ {n:"Natural Cocoa",g:"sweet",c:"#5a3420",t:"powder",d:"Strong, dark chocolate flavor."},
+ {n:"Cardamom",g:"sweet",c:"#8b7a55",t:"powder",d:"Tiny seeds with intense, warm, floral flavor."},
+ {n:"Nutmeg",g:"sweet",c:"#9c6a3c",t:"powder",d:"Warm spice for baking and barbecue alike."},
+ {n:"Vanilla Sugar",g:"sweet",c:"#ede3cd",t:"coarse",d:"Sugar with real vanilla, great in baking and ice cream."},
+ {n:"Crystallized Ginger",g:"sweet",c:"#d4a850",t:"flake",d:"Candied ginger. Sweet, spicy and good enough to snack on."},
+ {n:"Pumpkin Pie Spice",g:"sweet",c:"#9a5a2e",t:"powder",d:"Sweet and spicy, for all kinds of baking."},
+ {n:"Hot Chocolate Mix",g:"sweet",c:"#6b3f28",t:"powder",d:"Rich, smooth cocoa for a cup of hot chocolate."},
+ {n:"Smoked Spanish Paprika",g:"savory",c:"#a3341f",t:"powder",d:"Paprika smoked over oak fires. Rich and colorful."},
+ {n:"Granulated Garlic",g:"savory",c:"#dcc795",t:"coarse",d:"Light, bright garlic with no bitterness."},
+ {n:"Cumin",g:"savory",c:"#8b6a35",t:"powder",d:"The world's second most popular spice, after black pepper."},
+ {n:"Air-Dried Shallots",g:"savory",c:"#c9a878",t:"flake",d:"Mild onion cousin with a roasty flavor."},
+ {n:"Penzeys Pepper",g:"savory",c:"#3d3631",t:"coarse",d:"The everyday shaker pepper for nearly anything."},
+ {n:"Pink Peppercorns",g:"savory",c:"#c45c6a",t:"seed",d:"Fruity, mild peppercorns from Réunion island."},
+ {n:"Turmeric",g:"savory",c:"#d79a1d",t:"powder",d:"Earthy and golden. It's what makes mustard yellow."},
+ {n:"Lemon Pepper",g:"savory",c:"#d2c068",t:"coarse",d:"A classic blend, best on eggs and fish."},
+ {n:"Garam Masala",g:"savory",c:"#6e4a2c",t:"powder",d:"A warm blend of savory spices used across India."},
+ {n:"Chicago Steak Seasoning",g:"blend",c:"#6a5040",t:"coarse",d:"Penzeys' best-selling grilling blend."},
+ {n:"Fox Point Seasoning",g:"blend",c:"#a8a26a",t:"flake",d:"Shallot and chive blend for fish and vegetables."},
+ {n:"Sandwich Sprinkle",g:"blend",c:"#b98d4a",t:"coarse",d:"The Penzeys breakroom favorite for any sandwich."},
+ {n:"Tsardust Memories",g:"blend",c:"#8e5a3a",t:"powder",d:"Warm, spicy-sweet blend for burgers and meatballs."},
+ {n:"Sunny Paris Seasoning",g:"blend",c:"#8b9060",t:"leaf",d:"Salt-free herb blend for chicken, eggs and vegetables."},
+ {n:"Mural of Flavor",g:"blend",c:"#9a7a50",t:"flake",d:"A dozen-plus spices and herbs, no salt needed."},
+ {n:"Outrage of Love",g:"blend",c:"#8c4a30",t:"coarse",d:"All-purpose blend for eggs, avocado, fish and burgers."},
+ {n:"Northwoods Seasoning",g:"blend",c:"#7a5a3c",t:"coarse",d:"Up-north blend for fried or baked chicken and fish."},
+ {n:"Penzeys Revolution",g:"blend",c:"#7a5030",t:"coarse",d:"Rich, golden blend for turkey and pork roasts."},
+ {n:"Arizona Dreaming",g:"blend",c:"#a2512c",t:"powder",d:"Southwestern flavors, American-style."},
+ {n:"BBQ 3000",g:"blend",c:"#7c3a22",t:"powder",d:"All-purpose grilling blend for chicken, ribs and more."},
+ {n:"Old World Seasoning",g:"blend",c:"#8a6a4a",t:"coarse",d:"Lower-salt, all-purpose blend."},
+ {n:"Bavarian Style Seasoning",g:"blend",c:"#7e7350",t:"leaf",d:"Hearty German-style blend for pork and turkey."},
+ {n:"Frozen Pizza Seasoning",g:"blend",c:"#8c6a3c",t:"leaf",d:"Made to make frozen pizza taste great."},
+ {n:"Chesapeake Bay Seasoning",g:"blend",c:"#b0532a",t:"powder",d:"Traditional East Coast seasoning for seafood."},
+ {n:"Cajun Style Seasoning",g:"blend",c:"#a5402a",t:"powder",d:"Zesty Louisiana-style blend for burgers and more."}
 ];
 const PEOPLE = ["Joe Toubes","Lauren Toubes","Tara Nye","Kristina Christensen","Erin Stuckert","Frank Quadflieg","Mitchell Koenig","Jackie Mantey","Janella Beattie","Kristen Johnson","Lisa Schellenberg","Melissa Hooper","Tyler Ehrig","Andrew Johnson","Dustin Slowiak","Ray Philpot","Shylo Bisnett","Mick Swasko"];
 const GROUPS = [["all","All"],["heat","Heat"],["herb","Herbs"],["sweet","Sweet"],["savory","Savory"],["blend","House blends"]];
