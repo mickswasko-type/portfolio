@@ -39,8 +39,13 @@ button{cursor:pointer}
 .btn.link{background:none;padding-inline:8px;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>try{if(localStorage.getItem("toubesSpiceGate")!=="67aa6b6c143c668356e0bf2568c44deafba7758bc84b5d53372d41cab0d5fa98")document.documentElement.classList.add("locked")}catch(e){document.documentElement.classList.add("locked")}</script>
+<style>#gate{display:none}html.locked body>:not(#gate):not(script):not(style){display:none!important}html.locked #gate{display:grid;min-height:100dvh;place-items:center;padding:24px;background:#1e1b19;color:#f3ece3}
+#gate form{width:min(100%,380px);display:grid;gap:12px}#gate h1{font:400 44px/1.05 var(--serif);margin:0}#gate p{margin:0;color:#c8bcb0}#gate input{min-height:48px;border-radius:12px;border:1px solid #4a433d;background:#2a2623;color:#f3ece3;padding:10px 14px;font-size:17px}#gate .err{color:#ffb38e;min-height:22px}</style>
 </head>
 <body>
+<div id="gate"><form id="gate-f"><h1>Staff only</h1><p>Enter the password to open the spice rack.</p><label for="gate-p" class="sr" style="position:absolute;left:-9999px">Password</label><input id="gate-p" type="password" placeholder="Password" autocomplete="off" autofocus><button class="btn primary" type="submit">Open the shelf</button><div class="err" id="gate-e" aria-live="polite"></div></form></div>
+<script>document.getElementById("gate-f").addEventListener("submit",async e=>{e.preventDefault();const v=document.getElementById("gate-p").value.trim().toLowerCase();let h="";try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(_){}if(h==="67aa6b6c143c668356e0bf2568c44deafba7758bc84b5d53372d41cab0d5fa98"){try{localStorage.setItem("toubesSpiceGate",h)}catch(_){}document.documentElement.classList.remove("locked")}else document.getElementById("gate-e").textContent="That's not it. Try again."});</script>
 
 <style>
 header{padding:clamp(24px,4vw,48px) 0 18px}
