@@ -9,14 +9,11 @@
  * Sheets it writes (created automatically on first use):
  *   Votes: one row per coworker pick. A player's resubmission replaces their rows.
  *   Notes: one row per note. Anonymous notes are stored without a name.
+ *
+ * Coworker names come from the game page, so adding a person only needs a page update.
  */
 
-var COWORKERS = [
-  "Joe Toubes", "Lauren Toubes", "Tara Nye", "Kristina Christensen", "Erin Stuckert",
-  "Frank Quadflieg", "Mitchell Koenig", "Jackie Mantey", "Janella Beattie", "Kristen Johnson",
-  "Lisa Schellenberg", "Melissa Hooper", "Tyler Ehrig", "Andrew Johnson", "Dustin Slowiak",
-  "Ray Philpot", "Shylo Bisnett", "Mick Swasko"
-];
+var MAX_PEOPLE = 40; // most coworker picks accepted in one submission
 var VOTE_HEADERS = ["Timestamp", "Client ID", "Player", "Coworker", "Spice"];
 var NOTE_HEADERS = ["Timestamp", "Note ID", "Coworker", "Spice", "Note", "Signed by"];
 var ID_RE = /^[A-Za-z0-9-]{8,64}$/;
@@ -83,7 +80,7 @@ function getTally_() {
     var rows = sh.getRange(2, 1, last - 1, VOTE_HEADERS.length).getValues();
     rows.forEach(function (r) {
       var person = String(r[3]), spice = String(r[4]);
-      if (COWORKERS.indexOf(person) === -1 || !spice) return;
+      if (!person || !spice) return;
       players[r[1]] = true;
       tally[person] = tally[person] || {};
       tally[person][spice] = (tally[person][spice] || 0) + 1;
@@ -105,16 +102,16 @@ function validate_(b) {
     replaceNoteIds: []
   };
   var seen = {};
-  (Array.isArray(b.votes) ? b.votes : []).slice(0, COWORKERS.length).forEach(function (v) {
-    var c = String(v && v.coworker || ""), s = safe_(v && v.spice, 60);
-    if (COWORKERS.indexOf(c) === -1 || !s || seen[c]) return;
+  (Array.isArray(b.votes) ? b.votes : []).slice(0, MAX_PEOPLE).forEach(function (v) {
+    var c = safe_(v && v.coworker, 60), s = safe_(v && v.spice, 60);
+    if (!c || !s || seen[c]) return;
     seen[c] = true;
     out.votes.push({ coworker: c, spice: s });
   });
-  (Array.isArray(b.notes) ? b.notes : []).slice(0, COWORKERS.length).forEach(function (n) {
-    var id = String(n && n.id || ""), c = String(n && n.coworker || "");
+  (Array.isArray(b.notes) ? b.notes : []).slice(0, MAX_PEOPLE).forEach(function (n) {
+    var id = String(n && n.id || ""), c = safe_(n && n.coworker, 60);
     var text = safe_(n && n.note, 280), author = safe_(n && n.author, 60) || "Anonymous";
-    if (!ID_RE.test(id) || COWORKERS.indexOf(c) === -1 || !text) return;
+    if (!ID_RE.test(id) || !c || !text) return;
     out.notes.push({ id: id, coworker: c, spice: safe_(n.spice, 60), note: text, author: author });
   });
   (Array.isArray(b.replaceNoteIds) ? b.replaceNoteIds : []).slice(0, 60).forEach(function (id) {
