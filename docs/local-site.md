@@ -8,7 +8,7 @@ Three pages that sit next to the portfolio and share its fonts, colors and compo
 | `/local/slop-test/` | `src/pages/local/slop-test.astro` | The QR destination. Also prints to one US Letter page as the handout |
 | `/local/thanks/` | `src/pages/local/thanks.astro` | Form confirmation (always `noindex`) |
 
-**Status: live** (`LOCAL_MODE=live`, set 2026-10-04). The Slop Test page and everything that mentions it are off for now (`LOCAL_SLOP_TEST` unset). The contact form isn't connected yet, so the contact section shows an "Email me" button.
+**Status: taken down** (2026-12-14) by `localTakenDown = true` in `site.config.ts`, which overrides `LOCAL_MODE` (still `live`). To bring it back, set `localTakenDown` to `false` and push; `LOCAL_MODE` then decides again. Before that it was live (`LOCAL_MODE=live`, set 2026-10-04). The Slop Test page and everything that mentions it are off for now (`LOCAL_SLOP_TEST` unset). The contact form isn't connected yet, so the contact section shows an "Email me" button.
 
 ## The switch
 

@@ -1,7 +1,14 @@
 // Where the site lives. If it moves to a custom domain or a
 // username.github.io repo, change `site` and set `base` to '/'.
-const localMode = (typeof process !== 'undefined' && process.env.LOCAL_MODE) || 'off';
-const slopTestOn = typeof process !== 'undefined' && process.env.LOCAL_SLOP_TEST === 'on';
+/**
+ * Hard off switch for the /local services pages. While true it beats the LOCAL_MODE repo
+ * variable: the pages, the nav link and the Slop Test are all left out of the build
+ * (scripts/local-prune.sh reads this exact line). Taken down 2026-12-14.
+ * Set to false to hand control back to LOCAL_MODE.
+ */
+const localTakenDown = true;
+const localMode = localTakenDown ? 'off' : (typeof process !== 'undefined' && process.env.LOCAL_MODE) || 'off';
+const slopTestOn = !localTakenDown && typeof process !== 'undefined' && process.env.LOCAL_SLOP_TEST === 'on';
 
 export const siteConfig = {
   site: 'https://mickswasko-type.github.io',
