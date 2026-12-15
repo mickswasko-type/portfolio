@@ -6,6 +6,7 @@ import TweetCarousel from '../components/TweetCarousel.astro';
 import LogoStrip from '../components/LogoStrip.astro';
 import Swoop from '../components/Swoop.astro';
 import MickInAMinute from '../components/MickInAMinute.astro';
+import HolidayTrain from '../components/HolidayTrain.astro';
 import { projects } from '../data/work';
 import { career, capabilities, homeIndustries } from '../data/career';
 import { siteConfig } from '../../site.config';
@@ -148,8 +149,12 @@ const principles = [
     </div>
   </section>
 
+  <!-- ========== HOLIDAY TRAIN (seasonal; switch in site.config.ts) ==========
+       In season it runs in place of the logo scroll; off-season it hides and the logos come back. -->
+  {siteConfig.holidayTrain.on && <HolidayTrain />}
+
   <!-- ========== LOGOS ========== -->
-  <section class="logos-sec" aria-labelledby="logos-head">
+  <section class="logos-sec" aria-labelledby="logos-head" data-holiday-swap>
     <div class="wrap">
       <div class="kicker logos-flag reveal">The obligatory logo scroll</div>
     </div>

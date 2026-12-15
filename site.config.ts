@@ -20,6 +20,17 @@ export const siteConfig = {
   /** Traffic counting. Paste the Umami "Website ID" here to switch it on; empty = no tracking at all. */
   umamiId: 'b878e095-ab69-43ef-a1e5-67ab50b968e5',
 
+  /**
+   * The CTA Holiday Train of RedEye Christmas covers on the home page (src/components/HolidayTrain.astro).
+   * `on: false` leaves it out of the build entirely. While on, it still hides itself in the
+   * browser outside `season` (month-day, inclusive, wrapping over New Year's), so it retires
+   * on its own in January and needs no push to come down.
+   */
+  holidayTrain: {
+    on: true,
+    season: { from: '11-20', to: '01-07' },
+  },
+
   /** The /local services pages. See docs/local-site.md. */
   local: {
     /**
